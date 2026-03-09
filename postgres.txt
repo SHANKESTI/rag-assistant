@@ -1,0 +1,57 @@
+C:\Users\shant>docker exec -it langgraph-postgres psql -U postgres
+psql (16.13 (Debian 16.13-1.pgdg13+1))
+Type "help" for help.
+
+postgres=# \c rag_db
+You are now connected to database "rag_db" as user "postgres".
+rag_db=# CREATE EXTENSION vector;
+ERROR:  extension "vector" is not available
+DETAIL:  Could not open extension control file "/usr/share/postgresql/16/extension/vector.control": No such file or directory.
+HINT:  The extension must first be installed on the system where PostgreSQL is running.
+rag_db=#
+C:\Users\shant>docker exec -it rag-postgres psql -U postgres -d rag_db
+psql (15.4 (Debian 15.4-2.pgdg120+1))
+Type "help" for help.
+
+rag_db=# CREATE EXTENSION vector;
+CREATE EXTENSION
+rag_db=# \dx
+                             List of installed extensions
+  Name   | Version |   Schema   |                     Description
+---------+---------+------------+------------------------------------------------------
+ plpgsql | 1.0     | pg_catalog | PL/pgSQL procedural language
+ vector  | 0.5.1   | public     | vector data type and ivfflat and hnsw access methods
+(2 rows)
+
+rag_db=# CREATE TABLE documents (
+    id SERIAL PRIMARY KEY,
+    content TEXT,
+    embedding VECTOR(1536)
+);
+CREATE TABLE
+rag_db=# CREATE TABLE chat_memory (
+    id SERIAL PRIMARY KEY,
+    session_id TEXT,
+    role TEXT,
+    message TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE
+rag_db=# CREATE INDEX documents_embedding_idx
+ON documents
+USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX
+rag_db=#
+C:\Users\shant>
+
+
+
+
+
+
+
+
+
+
+
+ 
